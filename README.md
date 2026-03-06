@@ -26,7 +26,3 @@ User → Chat UI → FastAPI → Vector DB → Ollama → Response
 ## Run Backend
 
 uvicorn main:app --reload --port 8000
-
-## Run Drupal
-
-ddev start
