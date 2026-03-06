@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Knowledge Chatbot</title>
+    <style>
+        body { font-family: Arial; background:#f4f4f4; }
+        #chat { width: 600px; margin: auto; background:white; padding:20px; height:500px; overflow-y:auto; border-radius:10px; }
+        .user { text-align:right; margin:10px; }
+        .assistant { text-align:left; margin:10px; }
+        .bubble { display:inline-block; padding:10px; border-radius:10px; max-width:70%; }
+        .user .bubble { background:#007bff; color:white; }
+        .assistant .bubble { background:#e4e6eb; }
+        #inputArea { width:600px; margin:auto; margin-top:10px; display:flex; }
+        #question { flex:1; padding:10px; }
+        button { padding:10px; }
+    </style>
+</head>
+<body>
+
+<h2 style="text-align:center;">AI Knowledge Chatbot</h2>
+
+<div id="chat"></div>
+
+<div id="inputArea">
+    <input id="question" placeholder="Ask something..." />
+    <button onclick="send()">Send</button>
+</div>
+
+<script>
+let session_id = null;
+
+async function send() {
+
+    let q = document.getElementById("question").value;
+    if(!q) return;
+
+    addMessage(q, "user");
+
+    let res = await fetch("http://127.0.0.1:8000/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            question: q,
+            session_id: session_id
+        })
+    });
+
+    let data = await res.json();
+
+    session_id = data.session_id;
+
+    addMessage(data.answer, "assistant");
+
+    document.getElementById("question").value = "";
+}
+
+function addMessage(text, role) {
+
+    let chat = document.getElementById("chat");
+
+    let div = document.createElement("div");
+    div.className = role;
+
+    let bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.innerText = text;
+
+    div.appendChild(bubble);
+    chat.appendChild(div);
+
+    chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>
